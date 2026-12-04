@@ -3,3 +3,77 @@
 html body #tl li.xp.open .xl>li{opacity:1!important;transform:none!important;filter:none!important}
 html body #tl li.xp.open .xtags,html body #tl li.xp.open .xtags span{opacity:1!important}
 html body #tl li.xp.open .xbody{grid-template-rows:1fr!important}
+
+/* ---- story caption (replaces the big card over the 3D scene) ---- */
+#xcap{display:none}
+body.x3d.jv:not(.jdone) #xcap{display:block;position:absolute;z-index:3;left:clamp(1rem,5vw,4rem);bottom:calc(env(safe-area-inset-bottom,0px) + 8.4rem);width:min(35rem,calc(100% - 2rem));padding:.8rem 1.1rem .7rem;border-left:2px solid var(--red-hi);background:linear-gradient(90deg,rgba(8,3,7,.66),rgba(8,3,7,.34) 82%,transparent);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);pointer-events:auto;text-shadow:0 1px 12px #000;transition:opacity .45s,transform .45s}
+#xcap.off{opacity:0;transform:translateY(10px);pointer-events:none}
+#xcap.in .xc-top,#xcap.in .xc-t,#xcap.in .xc-p{animation:xin2 .55s cubic-bezier(.2,.7,.2,1) both}
+@keyframes xin2{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#xcap .xc-top{display:flex;justify-content:space-between;gap:1rem;font:500 .68rem/1.2 var(--sans);letter-spacing:.24em;text-transform:uppercase;color:var(--red-hi)}
+#xcap .xc-c{color:rgba(239,230,214,.55)}
+#xcap .xc-t{display:block;margin:.35rem 0 .1rem;font:500 clamp(1.3rem,3.6vw,1.8rem)/1.15 var(--serif);color:var(--paper)}
+#xcap .xc-p{margin:.35rem 0 0;font:300 clamp(.92rem,2.5vw,1.02rem)/1.55 var(--sans);color:rgba(239,230,214,.92);display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+#xcap .xc-foot{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-top:.6rem}
+#xcap .xc-pips{display:flex;gap:.34rem}
+#xcap .xc-pips i{width:6px;height:6px;transform:rotate(45deg);border:1px solid rgba(239,230,214,.35);transition:background .4s,box-shadow .4s,border-color .4s}
+#xcap .xc-pips i.on{background:var(--red-hi);border-color:var(--red-hi);box-shadow:0 0 8px 1px rgba(224,52,63,.8)}
+#xcap .xc-more{all:unset;cursor:pointer;font:500 .64rem/1 var(--sans);letter-spacing:.22em;text-transform:uppercase;color:rgba(239,230,214,.78);padding:.5rem 0 .3rem;border-bottom:1px solid rgba(224,52,63,.7)}
+#xcap .xc-more:focus-visible{outline:2px solid var(--red-hi);outline-offset:3px}
+body.x3d.jv:not(.jdone):not(.xfull) #tl{display:none}
+body.xfull #xcap .xc-top,body.xfull #xcap .xc-t,body.xfull #xcap .xc-p{display:none}
+body.x3d.jv.xfull:not(.jdone) #tl{max-height:70vh;overflow-y:auto}
+@media (max-width:820px){
+ body.x3d.jv.xfull:not(.jdone) #tl{bottom:calc(env(safe-area-inset-bottom,0px) + 11.6rem);max-height:54vh}
+ body.x3d.jv:not(.jdone) #xcap{left:.8rem;right:.8rem;width:auto}
+}
+html.rm #xcap.in .xc-top,html.rm #xcap.in .xc-t,html.rm #xcap.in .xc-p{animation:none}
+
+/* tablets carry the story now: the caption strip stays only as a hidden live region for screen readers */
+body #xcap,body.x3d.jv:not(.jdone) #xcap{position:absolute!important;left:0!important;bottom:0!important;width:1px!important;height:1px!important;padding:0!important;border:0!important;background:none!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;opacity:0!important;pointer-events:none!important}
+
+/* ---- the page a stone opens: a hanging ink scroll (kakejiku) ---- */
+#xmini{position:fixed;inset:0;z-index:95;display:none;align-items:center;justify-content:center;padding:max(.8rem,env(safe-area-inset-top,0px)) .8rem max(.8rem,env(safe-area-inset-bottom,0px))}
+#xmini.on{display:flex}
+#xmini .xm-bg{position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,rgba(48,8,14,.55),rgba(3,1,4,.9));-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);animation:xmFade .4s both}
+#xmini .xm-scroll{position:relative;width:min(29rem,100%);max-height:calc(100vh - 2rem);max-height:calc(100dvh - 2rem);display:flex;flex-direction:column;animation:xmDrop .55s cubic-bezier(.2,.7,.2,1) both}
+#xmini .xm-rod{flex:none;position:relative;z-index:2;display:block;height:14px;margin:0 -9px;border-radius:7px;background:linear-gradient(180deg,#6b3b2a 0,#3a1a12 45%,#1b0a07 100%);box-shadow:0 4px 14px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,210,170,.25)}
+#xmini .xm-rod::before,#xmini .xm-rod::after{content:"";position:absolute;top:-3px;bottom:-3px;width:10px;border-radius:5px;background:linear-gradient(180deg,#d6a54a,#7a521c);box-shadow:0 0 8px rgba(255,190,90,.5)}
+#xmini .xm-rod::before{left:-4px}#xmini .xm-rod::after{right:-4px}
+#xmini .xm-paper{position:relative;flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:1.9rem 1.7rem 1.7rem;display:flex;flex-direction:column;align-items:center;text-align:center;border-left:1px solid rgba(255,178,90,.22);border-right:1px solid rgba(255,178,90,.22);background:
+ linear-gradient(180deg,rgba(0,0,0,.35),transparent 14%,transparent 86%,rgba(0,0,0,.4)),
+ repeating-linear-gradient(95deg,rgba(255,235,205,.018) 0 2px,transparent 2px 7px),
+ radial-gradient(120% 70% at 50% 0,#321019,#1a0a10 60%,#120609);animation:xmUnroll .75s cubic-bezier(.3,.7,.2,1) both}
+#xmini .xm-paper::before{content:"";position:absolute;inset:.7rem;border:1px solid rgba(255,178,90,.3);pointer-events:none}
+#xmini .xm-paper::after{content:"";position:absolute;inset:.95rem;border:1px solid rgba(224,52,63,.28);pointer-events:none}
+#xmini .xm-x{all:unset;position:absolute;right:1.15rem;top:1.05rem;z-index:3;width:2.4rem;height:2.4rem;display:grid;place-items:center;cursor:pointer;color:rgba(239,230,214,.7);font:300 1.05rem/1 var(--sans)}
+#xmini .xm-x:hover{color:var(--paper)}
+#xmini .xm-seal{flex:none;width:3.3rem;height:3.3rem;display:grid;place-items:center;margin-bottom:.9rem;border-radius:6px;background:radial-gradient(circle at 35% 30%,#e5434d,#a0141f 70%);color:#ffe9dc;font:600 1.9rem/1 "Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",var(--serif);box-shadow:0 0 22px rgba(224,52,63,.55),inset 0 0 0 2px rgba(255,220,200,.35);transform:rotate(-4deg);opacity:.96}
+#xmini .xm-k{font:500 .68rem/1.2 var(--sans);letter-spacing:.34em;text-transform:uppercase;color:var(--red-hi);padding-left:.34em}
+#xmini .xm-t{margin:.6rem 0 .3rem;font:500 clamp(1.7rem,6vw,2.2rem)/1.12 var(--serif);color:var(--paper);text-wrap:balance}
+#xmini .xm-s{font:400 .72rem/1.6 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:rgba(255,178,90,.92);max-width:24rem;text-wrap:balance}
+#xmini .xm-orn{display:flex;align-items:center;gap:.7rem;width:min(15rem,70%);margin:1.1rem 0 1.15rem;color:rgba(255,178,90,.7)}
+#xmini .xm-orn::before,#xmini .xm-orn::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,currentColor)}
+#xmini .xm-orn::after{transform:scaleX(-1)}
+#xmini .xm-orn i{width:7px;height:7px;transform:rotate(45deg);background:var(--red-hi);box-shadow:0 0 10px rgba(224,52,63,.9)}
+#xmini .xm-stat{display:flex;flex-direction:column;align-items:center;margin:0 0 1.2rem}
+#xmini .xm-stat b{font:600 clamp(2.4rem,11vw,3.4rem)/1 var(--serif);color:#ffcf8a;text-shadow:0 0 26px rgba(255,150,60,.55)}
+#xmini .xm-stat span{margin-top:.35rem;font:400 .68rem/1.5 var(--sans);letter-spacing:.22em;text-transform:uppercase;color:rgba(239,230,214,.75)}
+#xmini .xm-b{list-style:none;margin:0 0 1.4rem;padding:0;width:100%;display:grid;gap:.95rem;text-align:left}
+#xmini .xm-b li{display:grid;grid-template-columns:2rem 1fr;column-gap:.8rem;align-items:start;font:300 clamp(.95rem,2.7vw,1.02rem)/1.62 var(--sans);color:rgba(239,230,214,.94)}
+#xmini .xm-b li i{font:600 1.15rem/1.35 "Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",var(--serif);font-style:normal;color:var(--red-hi);text-align:center;text-shadow:0 0 12px rgba(224,52,63,.6)}
+#xmini .xm-b.solo li{display:block;text-align:center}
+#xmini .xm-go{all:unset;cursor:pointer;margin-top:auto;display:inline-grid;place-items:center;padding:.85rem 1.7rem;border-radius:2px;background:linear-gradient(180deg,#c42c37,#8c111b);box-shadow:0 0 24px rgba(224,52,63,.35),inset 0 0 0 1px rgba(255,210,190,.35);font:500 .68rem/1 var(--sans);letter-spacing:.3em;text-transform:uppercase;color:#fff1e6;transition:transform .25s,box-shadow .25s}
+#xmini .xm-go span{padding-left:.3em}
+#xmini .xm-go:hover,#xmini .xm-go:focus-visible{transform:translateY(-1px);box-shadow:0 0 34px rgba(224,52,63,.6),inset 0 0 0 1px rgba(255,220,200,.6)}
+@keyframes xmUnroll{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes xmDrop{from{opacity:0;transform:translateY(-18px)}to{opacity:1;transform:none}}
+@keyframes xmFade{from{opacity:0}to{opacity:1}}
+html.rm #xmini .xm-scroll,html.rm #xmini .xm-paper,html.rm #xmini .xm-bg{animation:none}
+
+/* scroll is the only control: no drag knob or track, just a quiet scroll cue above the line of text */
+body.x3d.jv:not(.jdone) #jgate .trk{display:none}
+body.x3d.jv:not(.jdone) #jgate{gap:0;pointer-events:none}
+body.x3d.jv:not(.jdone) #jmsg::before{content:"";display:block;width:1px;height:30px;margin:0 auto .7rem;background:linear-gradient(180deg,rgba(224,52,63,0),var(--red-hi));transform-origin:top;animation:xscrollcue 2s ease-in-out infinite}
+@keyframes xscrollcue{0%{transform:scaleY(0);opacity:0}30%{opacity:1}70%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1) translateY(10px);opacity:0}}
+html.rm #jmsg::before{animation:none}

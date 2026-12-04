@@ -21,7 +21,7 @@ function onShow(i){if(i<0||i===last)return;last=i;
 decode(pans[i]);
 var n=0;[0,1,2].forEach(function(k){if(tabs[k].classList.contains('seen'))n++});
 [].forEach.call(prog.querySelectorAll('b'),function(b,k){b.classList.toggle('on',k===i||tabs[k].classList.contains('seen'))});
-prog.lastChild.textContent='Masks found '+n+' of 3';
+prog.lastChild.textContent='Roles explored '+n+' of 3';
 tabs[3].classList.toggle('ready',n===3&&i!==3);
 if(i===3)petals()}
 function active(){for(var i=0;i<pans.length;i++)if(pans[i].classList.contains('on'))return i;return -1}

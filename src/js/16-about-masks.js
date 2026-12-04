@@ -1,5 +1,5 @@
 
-/* About · Three Masks. Tap, swipe or arrow keys change the mask; the last step lifts the hat. */
+/* About · Three Roles (Developer, Designer, Craftsman) and the person behind them. Tap, swipe or arrow keys change the step; the last step lifts the ronin's hat. (internal ids still say mask/hat) */
 (function(){
 var panel=document.getElementById('about'),mk=document.getElementById('mk');
 if(!panel||!mk)return;
@@ -12,7 +12,7 @@ var STEPS=[
  {name:'The Developer',g:'技',c:'#5b8def',rgb:[.36,.55,.93],k:.55,push:.25,hat:0},
  {name:'The Designer',g:'美',c:'#e0a84a',rgb:[.88,.66,.29],k:.55,push:.5,hat:0},
  {name:'The Craftsman',g:'匠',c:'#e0343f',rgb:[.88,.2,.25],k:.6,push:.75,hat:0},
- {name:'Unmasked',g:'顔',c:'#efe6d6',rgb:[1,.85,.66],k:.4,push:1,hat:1.25}];
+ {name:'The Person',g:'顔',c:'#efe6d6',rgb:[1,.85,.66],k:.4,push:1,hat:1.25}];
 var N=STEPS.length,cur=-1,on=false,seen={};
 $('mknote').textContent=ABOUT.note||'';if(!ABOUT.note)$('mknote').hidden=true;
 /* ---- soft sound, only when the SND toggle is on ---- */
@@ -27,9 +27,9 @@ function show(i,dir,quiet){
  pans.forEach(function(p,k){if(k===i){p.classList.remove('lv');p.classList.add('on')}else if(k===old){p.classList.remove('on');p.classList.add('lv');setTimeout(function(){p.classList.remove('lv')},560)}else p.classList.remove('on','lv')});
  wm.textContent=s.g;
  mk.classList.toggle('lifted',i===3);
- back.disabled=i===0;next.textContent=i===2?'Lift the mask →':i===3?'Start over ↺':'Next mask →';
- hint.textContent=i===3?'The hat is off. Take a look around.':'Swipe, tap, or press 1–4';
- st.textContent='Mask '+(i+1)+' of '+N+': '+s.name;
+ back.disabled=i===0;next.textContent=i===2?'Meet the person →':i===3?'Start over ↺':'Next role →';
+ hint.textContent=i===3?'That\u2019s me. Take a look around.':'Swipe, tap, or press 1–4';
+ st.textContent='Step '+(i+1)+' of '+N+': '+s.name;
  cur=i;scene(i);
  if(!quiet){if(i===3){JSND.play('unmasked');if(navigator.vibrate)navigator.vibrate([20,40,60])}else{JSND.play(['mask2','mask3','mask1'][i]);HAP(10,0)}}}
 function go(d){show(cur+d,d)}

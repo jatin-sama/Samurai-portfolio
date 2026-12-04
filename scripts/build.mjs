@@ -59,10 +59,12 @@ if (lean) {
   }
 }
 const bins = {};
-if (lean && fs.existsSync(path.join(root, 'src/data/castle.bin.gz'))) { // binary asset: copied as-is (already gzip), fetched lazily by js/04b-model-castle.js
-  const buf = fs.readFileSync(path.join(root, 'src/data/castle.bin.gz'));
-  const file = `assets/data/castle.${crypto.createHash('sha256').update(buf).digest('hex').slice(0, 10)}.bin`;
-  fs.mkdirSync(path.join(outDir, 'assets/data'), { recursive: true }); fs.writeFileSync(path.join(outDir, file), buf); bins.castle = '/' + file;
+if (lean) { // binary assets (src/data/*.bin.gz, already gzip): copied as-is under a content hash and listed in window.__JT_BIN, fetched lazily (castle: js/04b, Experience scenery: js/04d)
+  for (const f of fs.readdirSync(path.join(root, 'src/data')).filter((n) => n.endsWith('.bin.gz')).sort()) {
+    const name = f.replace(/\.bin\.gz$/, ''), buf = fs.readFileSync(path.join(root, 'src/data', f));
+    const file = `assets/data/${name}.${crypto.createHash('sha256').update(buf).digest('hex').slice(0, 10)}.bin`;
+    fs.mkdirSync(path.join(outDir, 'assets/data'), { recursive: true }); fs.writeFileSync(path.join(outDir, file), buf); bins[name] = '/' + file;
+  }
 }
 let deferring = false; // lean build: every script from the torii model onward waits until the eager data has arrived
 

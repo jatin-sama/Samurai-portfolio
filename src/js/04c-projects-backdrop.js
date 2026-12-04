@@ -28,17 +28,20 @@ var LAYERS=[
  {D:155,h:30,seed:11,col:'38,20,34',rim:'rgba(255,80,90,.38)',hmax:.86,pines:0,dip:.8},
  {D:112,h:21,seed:23,col:'22,13,25',rim:'rgba(255,60,70,.2)',hmax:.82,pines:36,dip:.86},
  {D:80,h:14,seed:37,col:'10,8,15',rim:null,hmax:.78,pines:90,dip:.9}];
+var ARC=3.9;
 window.__projBackdrop=function(T,o){
  var G=new T.Group(),gt=o.glow,rl=[],mist=[],i;
  LAYERS.forEach(function(l){var tx=new T.CanvasTexture(ridgeCanvas(l));tx.minFilter=T.LinearFilter;tx.generateMipmaps=false;
-  var m=new T.Mesh(new T.PlaneGeometry(l.D*3.4,l.h),new T.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false,fog:false,opacity:0}));
+  /* a curved wall around the camera instead of a flat plane: a flat 3.4*D plane only spans ~119 deg, so when the camera turns toward a banner (up to ~35 deg) its end came into view as a hard vertical edge. The arc spans ~224 deg; the geometry is shifted so the mesh origin stays at (0,y,-D), which keeps the distance sorting between layers exactly as before. */
+  var cg=new T.CylinderGeometry(l.D,l.D,l.h,72,1,true,Math.PI-ARC/2,ARC);cg.translate(0,0,l.D);
+  var m=new T.Mesh(cg,new T.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false,fog:false,opacity:0,side:T.BackSide}));
   m.position.set(0,-3.2+l.h/2,-l.D);G.add(m);rl.push(m)});
  [[128,34,1.4,.30,0x6a5878],[98,28,.5,.28,0x5a4a6a],[68,22,-.1,.26,0x4a3c5a]].forEach(function(q){
   var s=new T.Sprite(new T.SpriteMaterial({map:gt,color:q[4],transparent:true,depthWrite:false,opacity:0,fog:false}));
   s.scale.set(q[0]*2.4,q[1],1);s.position.set(0,q[2],-q[0]);s.userData={a:q[3],ph:Math.random()*6,b:0};G.add(s);mist.push(s)});
  /* village / lantern lights at the foot of the hills */
- var NV=44,va=new Float32Array(NV*3),r=rng(5);
- for(i=0;i<NV;i++){var cl=r()<.5?(r()-.5)*40:(r()-.5)*190;va[i*3]=cl;va[i*3+1]=-.8+r()*1.9;va[i*3+2]=-100+r()*8}
+ var NV=60,va=new Float32Array(NV*3),r=rng(5);
+ for(i=0;i<NV;i++){var cl=r()<.5?(r()-.5)*40:(r()-.5)*300;va[i*3]=cl;va[i*3+1]=-.8+r()*1.9;va[i*3+2]=-100+r()*8}
  var vg=new T.BufferGeometry();vg.setAttribute('position',new T.BufferAttribute(va,3));
  var vm=new T.PointsMaterial({size:2.6,sizeAttenuation:false,color:0xffb070,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,fog:false}),vp=new T.Points(vg,vm);vp.frustumCulled=false;G.add(vp);
  /* crows */

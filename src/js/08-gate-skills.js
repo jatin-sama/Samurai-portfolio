@@ -14,7 +14,7 @@ function spawn(){ninja=document.createElement('button');ninja.id='ninja';ninja.t
  setTimeout(function(){shake();if(navigator.vibrate)navigator.vibrate([40,30,40])},480);say();ninja.addEventListener('click',strike)}
 function strike(){if(hit||hp<=0)return;hit=true;throwAt(ninja,function(){hp--;if(navigator.vibrate)navigator.vibrate(25);ninja.classList.remove('hurt');void ninja.offsetWidth;ninja.classList.add('hurt');hit=false;say();
   if(hp===0){ninja.disabled=true;ninja.animate([{opacity:1,transform:'rotate(0)'},{opacity:0,transform:'translateY(40px) rotate(70deg)'}],{duration:600,fill:'forwards'});
-   setTimeout(function(){Slash(function(){location.hash='experience';ninja.remove();body.classList.add('sdone')})},550)}})}
+   setTimeout(function(){Slash(function(){location.hash='contact';ninja.remove();body.classList.add('sdone')})},550)}})}
 if(reduce||!sks.length){body.classList.add('sdone')}else{
  sks.forEach(function(b){var li=b.parentNode,t=document.createElement('button');li.classList.add('hast');b.classList.add('sealed');t.type='button';t.className='tgt';t.setAttribute('aria-label','Throw a shuriken at the seal to reveal '+li.firstChild.textContent);li.appendChild(t);
   t.addEventListener('click',function(){if(t.disabled)return;t.disabled=true;throwAt(t,function(){t.classList.add('hit');if(navigator.vibrate)navigator.vibrate(18);b.classList.remove('sealed');setTimeout(function(){t.remove()},420);left--;say();if(left===0)setTimeout(spawn,900)})})});
