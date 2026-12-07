@@ -14,8 +14,8 @@ function decode(buf){
  return{n:H.n,m:m,min:H.min,size:H.size,pos:new Uint16Array(buf,p[0],p[1]/2),uv:new Uint16Array(buf,u[0],u[1]/2),nor:new Int8Array(buf,n[0],n[1]),idx:idx,jpg:new Uint8Array(buf,j[0],j[1])}}
 function fetchData(){
  if(job)return job;
- job=fetch(src()).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.arrayBuffer()}).then(function(ab){
-  var b=new Uint8Array(ab);
+ job=(window.__binFetch?window.__binFetch(src()):fetch(src()).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.arrayBuffer()})).then(function(ab){
+  if(window.__binFetch)window.__binFetch.release(src());var b=new Uint8Array(ab);
   if(b[0]===0x1f&&b[1]===0x8b){if(typeof DecompressionStream==='undefined')throw new Error('no gunzip');return new Response(new Blob([ab]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}
   return ab}).then(decode);
  job.catch(function(){job=null});

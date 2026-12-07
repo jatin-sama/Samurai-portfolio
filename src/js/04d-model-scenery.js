@@ -36,8 +36,8 @@ function img(bytes){return new Promise(function(res,rej){var im=new Image(),u=UR
 function tex(im){var t=new T.Texture(im);t.flipY=false;t.encoding=T.LinearEncoding;t.anisotropy=16;t.needsUpdate=true;return t}
 function get(name){
  if(jobs[name])return jobs[name];
- jobs[name]=fetch(src(name)).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.arrayBuffer()}).then(function(ab){
-  var b=new Uint8Array(ab);
+ jobs[name]=(window.__binFetch?window.__binFetch(src(name)):fetch(src(name)).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.arrayBuffer()})).then(function(ab){
+  if(window.__binFetch)window.__binFetch.release(src(name));var b=new Uint8Array(ab);
   if(b[0]===0x1f&&b[1]===0x8b)return new Response(new Blob([ab]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   return ab}).then(function(ab){
   var D=decode(ab);return Promise.all([img(D.jb),img(D.jn)]).then(function(im){

@@ -126,3 +126,26 @@ The Ascent is a zig-zag climb like the reference art: five rope-bridge segments 
 `src/data/spirit.b64` (WebP, read through `__jtData('spiritTex')`) is drawn by the spirit block in `src/js/11-experience-ascent.js` (search `fox spirit`). One spirit stands beside each stone tablet and materialises when that tablet's inscription lights.
 Three depth-separated sheets (aura / figure / rim light), a vertex-shader sway and bend, a dissolve-in, orbiting spirit flames and embers, and one blue point light that follows the nearest spirit. Tune `SPH` (height), the `ox`/`oz` offsets in `placeSpirit`, and `sp.side` (+1 right of the stone, -1 left). Reduced-motion and low-power devices drop the rim-light layer or skip the 3D scene entirely.
 `npm run verify` will report a new hash after this change: update `tests/baseline.sha256` as described above.
+
+## Ronin guide (Projects bridge)
+`src/js/25-ronin-guide.js` + `src/css/10-ronin-guide.css` + `src/data/ronin-portrait.b64`. The samurai that already waits on the Projects bridge speaks when the camera nears him.
+- `15-projects-crossing.js` computes `rk` (0..1, peak ~6 m before him): the camera drifts slightly toward him (look-at, x offset, 3 deg narrower fov) and calls `window.__rg.tick(rk, dz)` every frame.
+- The bubble works like the kitsune guide (typing text, Show me / Not now). Declining hides him until you walk back and approach again.
+- "Show me" opens the UI projects page (`#rgp`). Edit the `SITES` list at the top of the script to add or change cards. Previews: `src/public/shots/<name>.jpg`, else the site's own image, else a styled poster.
+- Voice: synthesised in Web Audio (drone, bell, formant murmur per typed letter, sword-draw shimmer); only plays while the sound toggle is on.
+- A "UI projects" button is also added at the end of the projects list, so the page is reachable without WebGL.
+
+## Loading (models for Projects and Experience)
+The big models (`castle`, `exp-pillar-a/b/c`, `exp-bridge`, `exp-castle`, about 30 MB) used to download only when a section started, so they popped in late.
+- `js/00-bin.js`: one shared, progress-tracked fetch (`__binFetch`) for these files; `build.mjs` now also writes their sizes to `window.__JT_BINSZ` so progress is real bytes.
+- `js/26-preload.js`: after the intro loader has gone, downloads them one or two at a time at low priority (the section you are in goes first; otherwise castle, then spires and bridges in walk order, the Experience castle last) and keeps the compressed bytes in memory. On desktop-class devices it also decodes each model while idle. Skipped on data-saver, 2g and low-memory devices (the scenes then load on demand as before).
+- If a visitor gets to Projects or Experience before their files are in, a small chip ("Preparing the path 63%") shows the real progress. Nothing was downsized or recompressed: the same files, the same quality.
+- `04b` and `04d` read through `__binFetch`, so a file is never downloaded twice.
+
+## Offline cache (service worker)
+`src/public/sw.js` (registered by `js/27-sw.js` three seconds after load, HTTPS only, skipped on localhost, `?nosw` opts out).
+- `/assets/*` (hashed models, data): cache-first. After one visit every repeat visit loads them from disk. `build.mjs` stamps the list of current assets into `sw.js`, so models from older deploys are pruned automatically.
+- the page (`/`): network-first with a 5 s fallback to the cached copy, so a new deploy shows up immediately and the site still opens offline.
+- Three.js, GSAP and Google Fonts: stale-while-revalidate. Analytics, forms and anything else are never cached.
+- The preloader's background downloads pass through it, so they are cached as they arrive.
+- To force every visitor to refetch everything, bump `STATIC` in `sw.js`.

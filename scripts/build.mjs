@@ -58,17 +58,17 @@ if (lean) {
     manifest.push({ id: m[2], url: '/' + file, size: Buffer.byteLength(body), eager: !LAZY.has(m[1]) });
   }
 }
-const bins = {};
+const bins = {}, binSz = {};
 if (lean) { // binary assets (src/data/*.bin.gz, already gzip): copied as-is under a content hash and listed in window.__JT_BIN, fetched lazily (castle: js/04b, Experience scenery: js/04d)
   for (const f of fs.readdirSync(path.join(root, 'src/data')).filter((n) => n.endsWith('.bin.gz')).sort()) {
     const name = f.replace(/\.bin\.gz$/, ''), buf = fs.readFileSync(path.join(root, 'src/data', f));
     const file = `assets/data/${name}.${crypto.createHash('sha256').update(buf).digest('hex').slice(0, 10)}.bin`;
-    fs.mkdirSync(path.join(outDir, 'assets/data'), { recursive: true }); fs.writeFileSync(path.join(outDir, file), buf); bins[name] = '/' + file;
+    fs.mkdirSync(path.join(outDir, 'assets/data'), { recursive: true }); fs.writeFileSync(path.join(outDir, file), buf); bins[name] = '/' + file; binSz[name] = buf.length;
   }
 }
 let deferring = false; // lean build: every script from the torii model onward waits until the eager data has arrived
 
-const html = template.replace('<!--@datamanifest-->', () => lean ? `<script>window.__JT_DATA=${JSON.stringify(manifest)};window.__JT_BIN=${JSON.stringify(bins)}</script>` : '').replace('<!--@boot-->', () => lean ? '<script>window.__jtBoot&&window.__jtBoot()</script>' : '').replace('<!--@analytics-->', () => analyticsTag).replace(/<!--@(css|js|data) (\S+?)((?:\s[^]*?)?)-->/g, (_, kind, rel, attrs) => {
+const html = template.replace('<!--@datamanifest-->', () => lean ? `<script>window.__JT_DATA=${JSON.stringify(manifest)};window.__JT_BIN=${JSON.stringify(bins)};window.__JT_BINSZ=${JSON.stringify(binSz)}</script>` : '').replace('<!--@boot-->', () => lean ? '<script>window.__jtBoot&&window.__jtBoot()</script>' : '').replace('<!--@analytics-->', () => analyticsTag).replace(/<!--@(css|js|data) (\S+?)((?:\s[^]*?)?)-->/g, (_, kind, rel, attrs) => {
   if (kind === 'data') {
     if (lean) return `<script type="text/plain"${attrs}></script>`;
     if (!split) return `<script type="text/plain"${attrs}>${read(rel)}</script>`;
@@ -134,4 +134,14 @@ if (!split && !noAnalytics) {
   }
 }
 fs.cpSync(path.join(src, 'public'), outDir, { recursive: true });
+{ // service worker: stamp the build id and the list of current hashed assets (so old cached models are pruned on activate)
+  const swp = path.join(outDir, 'sw.js');
+  if (fs.existsSync(swp)) {
+    const keep = [], walk = (d, rel) => { if (!fs.existsSync(d)) return; for (const f of fs.readdirSync(d, { withFileTypes: true })) f.isDirectory() ? walk(path.join(d, f.name), rel + f.name + '/') : keep.push('/' + rel + f.name); };
+    walk(path.join(outDir, 'assets'), 'assets/');
+    const build = crypto.createHash('sha256').update(finalHtml).digest('hex').slice(0, 10);
+    fs.writeFileSync(swp, fs.readFileSync(swp, 'utf8').replace('__BUILD__', build).replace('/*KEEP*/[]', JSON.stringify(keep)));
+    console.log('sw.js: build ' + build + ', ' + keep.length + ' assets kept');
+  }
+}
 console.log(`built ${path.relative(root, outDir)}/ (index.html ${(Buffer.byteLength(finalHtml) / 1e6).toFixed(2)} MB)`);

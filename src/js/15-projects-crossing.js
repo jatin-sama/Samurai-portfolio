@@ -21,7 +21,7 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),sm=t=>{t=clamp(t,0,1);return t*t*
 const SERIF='"Cormorant Garamond","Hoefler Text",Georgia,serif',SANS='Jost,"Helvetica Neue",Arial,sans-serif',CJK='"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif';
 let renderer,scene,cam,lamp,moon,halo,stars,water,gateGlow,fog0,bd,castleG,MP=[],fl=0,nextFl=6,B=[],PP=[],lg,lp,ls,eg,ep,es,ronin,rgl,fov0=55,LN=70,EN=420;
 let ready=false,building=false,on=false,running=false,raf=0,act=-1,cur=0,tgt=0,mx=0,my=0,pz=0,dist=0,pulse=0,prevZ=0,hoverI=-1;
-const tmp=new T.Vector3(),bp=new T.Vector3(),accC=P.map(p=>new T.Color(p.c)),base=new T.Color(0xffa862),tc=new T.Color();
+const rh=new T.Vector3(),tmp=new T.Vector3(),bp=new T.Vector3(),accC=P.map(p=>new T.Color(p.c)),base=new T.Color(0xffa862),tc=new T.Color();
 const span=()=>Math.max(1,track.offsetHeight-panel.clientHeight);
 const go=i=>panel.scrollTo({top:span()*i/(m-1),behavior:reduce?'auto':'smooth'});
 const read=()=>{tgt=clamp(panel.scrollTop/span(),0,1)*(m-1)};
@@ -155,13 +155,15 @@ function tick(ts){if(!running)return;raf=requestAnimationFrame(tick);const t=ts/
  cur+=(tgt-cur)*(reduce?1:.07);if(Math.abs(tgt-cur)<.0004)cur=tgt;
  const i0=Math.min(Math.floor(cur),m-2),f=cur-i0,e=f*f*f*(f*(6*f-15)+10),z=stops[i0]+(stops[i0+1]-stops[i0])*(.65*e+.35*f);
  const sp=Math.abs(z-pz);
+ /* the ronin: the camera drifts a little toward him as it nears (rk 0..1, peaking ~6 m before him) and the guide bubble listens (js/25) */
+ const rz=ronin?ronin.position.z:-1e9,rk=ronin?sm(1-Math.abs(z-(rz+6))/7):0;if(ronin&&window.__rg)window.__rg.tick(rk,z-rz);
  for(let i=0;i<gates.length;i++)if(prevZ>gates[i]&&z<=gates[i]&&sp<30){pulse=1;sGate()}
  prevZ=z;pz=z;dist+=sp;pulse*=reduce?0:.94;
  const bob=reduce?0:Math.sin(dist*2.4)*.03*Math.min(sp*6,1);
- cam.position.set(Math.sin(z*.06)*.12+mx*.4,1.7+bob-my*.12,z);
- cam.fov=fov0+(reduce?0:Math.min(sp*5,6)+pulse*2.5);cam.updateProjectionMatrix();
+ cam.position.set(Math.sin(z*.06)*.12+mx*.4-.35*rk,1.7+bob-my*.12,z);
+ cam.fov=fov0+(reduce?0:Math.min(sp*5,6)+pulse*2.5)-3*rk;cam.updateProjectionMatrix();
  let bi=0,bk=0;for(let i=0;i<n;i++){const k=sm(1-Math.abs(z-stops[i+1])/8);if(k>bk){bk=k;bi=i}}
- tmp.set(cam.position.x,1.6-my*.4,z-20);bp.set(B[bi].side*3.5,fov0>60?1.15:2.3,zB(bi));tmp.lerp(bp,bk);cam.lookAt(tmp);
+ tmp.set(cam.position.x,1.6-my*.4,z-20);bp.set(B[bi].side*3.5,fov0>60?1.15:2.3,zB(bi));tmp.lerp(bp,bk);if(rk>0)tmp.lerp(rh.set(ronin.position.x,1.45,rz),.5*rk);cam.lookAt(tmp);
  /* accent-tinted lamp */
  tc.copy(base).lerp(accC[bi],.45*bk);lamp.color.copy(tc);lamp.position.set(cam.position.x,2.2,z-1.5);lamp.intensity=1.5+Math.sin(t*7)*.08+Math.sin(t*13.1)*.05+pulse*1.4;
  const my2=20+cur*.7;moon.position.set(0,my2,z-170);halo.position.set(0,my2,z-168);stars.position.set(0,0,z);water.position.z=z-120;water.material.uniforms.uTime.value=t;

@@ -1,0 +1,75 @@
+
+/* Ronin guide: the samurai on the Projects bridge speaks when the camera nears him, and opens the UI projects page. */
+#rg{position:fixed;inset:0;z-index:60;pointer-events:none;visibility:hidden}
+#rg.on{visibility:visible}
+#rg .rg-dim{position:absolute;inset:0;opacity:0;transition:opacity .9s ease;background:radial-gradient(ellipse at 88% 100%,rgba(70,6,14,.62),rgba(5,3,6,0) 62%)}
+#rg.in .rg-dim{opacity:1}
+#rg.out .rg-dim{opacity:0;transition:opacity .7s ease}
+#rg .rg-fig{position:absolute;right:.2rem;bottom:calc(env(safe-area-inset-bottom,0px) + 3.3rem);width:min(46vw,270px);aspect-ratio:547/560;opacity:0;transform:translateY(34px) scale(.97);transition:transform 1s cubic-bezier(.2,.8,.2,1),opacity .9s ease;
+ -webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)}
+#rg.in .rg-fig{opacity:1;transform:none}
+#rg.out .rg-fig{opacity:0;transform:translateY(22px);transition:transform .7s ease,opacity .6s ease}
+#rg .rg-fig img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none;
+ filter:saturate(.9) contrast(1.06) brightness(.92) drop-shadow(0 8px 22px rgba(0,0,0,.75)) drop-shadow(0 0 18px rgba(224,52,63,.38));animation:rgfloat 5s ease-in-out infinite,rgflick 7s linear infinite}
+#rg .rg-fig::after{content:"";position:absolute;left:12%;right:12%;bottom:-6%;height:22%;background:radial-gradient(ellipse at 50% 50%,rgba(224,52,63,.5),rgba(224,52,63,0) 70%);filter:blur(8px);animation:rgpulse 3.2s ease-in-out infinite}
+@keyframes rgfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes rgflick{0%,100%{opacity:1}41%{opacity:1}42%{opacity:.82}43.5%{opacity:1}77%{opacity:1}78%{opacity:.7}79%{opacity:.96}80%{opacity:.85}82%{opacity:1}}
+@keyframes rgpulse{0%,100%{opacity:.55}50%{opacity:1}}
+#rg .rg-bub{position:absolute;right:calc(min(46vw,270px) + .5rem);bottom:calc(env(safe-area-inset-bottom,0px) + 3.3rem + min(46vw,270px)*.42);width:min(calc(54vw - 1.2rem),21rem);
+ padding:.9rem 1rem .8rem;background:rgba(10,6,9,.92);border:1px solid rgba(224,52,63,.6);box-shadow:0 0 30px rgba(179,32,44,.32);color:var(--paper,#efe6d6);
+ opacity:0;transform:translateY(8px);transition:opacity .5s ease .45s,transform .5s ease .45s;pointer-events:auto;
+ clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+#rg.in .rg-bub{opacity:1;transform:none}
+#rg.out .rg-bub{opacity:0;transform:translateY(6px);transition:opacity .4s ease,transform .4s ease}
+#rg .rg-nm{display:block;font:400 .76rem var(--sans,system-ui);letter-spacing:.32em;text-transform:uppercase;color:var(--red-hi,#e0343f);margin-bottom:.5rem}
+#rg .rg-tx{font:300 .95rem/1.55 var(--serif,Georgia,serif);min-height:4.6em}
+#rg .rg-tx b{font-weight:500;color:var(--red-hi,#e0343f)}
+#rg .rg-tx.type::after{content:"";display:inline-block;width:.45ch;height:1em;margin-left:2px;vertical-align:-.12em;background:var(--red-hi,#e0343f);animation:kgcur .8s steps(1) infinite}
+#rg .rg-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#rg .rg-row{display:flex;align-items:center;gap:.9rem;margin-top:.55rem;opacity:0;transition:opacity .5s ease}
+#rg .rg-row.on{opacity:1}
+#rg .rg-yes{min-height:44px;padding:0 1.1rem;border:0;cursor:pointer;color:#ffe9dc;font:500 .72rem var(--sans,system-ui);letter-spacing:.22em;text-transform:uppercase;
+ background:linear-gradient(180deg,#c42c37,#8c111b);box-shadow:0 0 22px rgba(224,52,63,.35),inset 0 0 0 1px rgba(255,210,190,.35)}
+#rg .rg-yes:hover,#rg .rg-yes:focus-visible{box-shadow:0 0 32px rgba(224,52,63,.6),inset 0 0 0 1px rgba(255,220,200,.6)}
+#rg .rg-no{min-height:44px;padding:0 .2rem;background:none;border:0;cursor:pointer;color:rgba(239,230,214,.86);font:400 .76rem var(--sans,system-ui);letter-spacing:.24em;text-transform:uppercase}
+#rg .rg-no:hover,#rg .rg-no:focus-visible{color:var(--paper,#efe6d6)}
+#rg button:focus-visible{outline:2px solid var(--red-hi,#e0343f);outline-offset:3px}
+.rg-more{all:unset;cursor:pointer;display:inline-block;margin-top:2rem;padding:.9rem 1.5rem;border:1px solid rgba(224,52,63,.6);color:var(--paper,#efe6d6);font:500 .72rem/1 var(--sans,system-ui);letter-spacing:.24em;text-transform:uppercase}
+.rg-more:hover,.rg-more:focus-visible{background:rgba(224,52,63,.16)}
+@media (max-width:420px){#rg .rg-bub{padding:.75rem .85rem .6rem}#rg .rg-tx{font-size:.9rem}}
+html.rm #rg .rg-fig img,html.rm #rg .rg-fig::after{animation:none}
+html.rm #rg .rg-fig,html.rm #rg .rg-bub,html.rm #rg .rg-dim{transition:opacity .4s ease!important;transform:none!important}
+
+/* the UI projects page */
+#rgp{position:fixed;inset:0;z-index:96;display:none;overflow-y:auto;overscroll-behavior:contain;color:var(--paper,#efe6d6);
+ background:radial-gradient(120% 70% at 50% 0,#321019,#160810 55%,#08040a);padding:max(1rem,env(safe-area-inset-top,0px)) 1.1rem calc(env(safe-area-inset-bottom,0px) + 2.5rem)}
+#rgp.on{display:block;animation:rgpIn .7s cubic-bezier(.3,.7,.2,1) both}
+@keyframes rgpIn{from{clip-path:inset(0 0 100% 0);opacity:.6}to{clip-path:inset(0 0 0 0);opacity:1}}
+#rgp .rgp-in{max-width:62rem;margin:0 auto}
+#rgp .rgp-top{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:3.2rem}
+#rgp .rgp-back{all:unset;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;font:400 .76rem var(--sans,system-ui);letter-spacing:.24em;text-transform:uppercase;color:rgba(239,230,214,.86);border-bottom:1px solid rgba(224,52,63,.7)}
+#rgp .rgp-back:hover,#rgp .rgp-back:focus-visible{color:#fff}
+#rgp .rgp-seal{width:2.6rem;height:2.6rem;display:grid;place-items:center;border-radius:5px;background:radial-gradient(circle at 35% 30%,#e5434d,#a0141f 70%);color:#ffe9dc;font:600 1.5rem/1 "Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif}
+#rgp h2{margin:1.6rem 0 .4rem;font:500 clamp(2rem,7vw,3.4rem)/1.08 var(--serif,Georgia,serif);text-wrap:balance}
+#rgp .rgp-sub{margin:0 0 1.8rem;max-width:34rem;font:300 1.02rem/1.6 var(--sans,system-ui);color:rgba(239,230,214,.82)}
+#rgp .rgp-grid{display:grid;gap:1.3rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr))}
+#rgp .rgp-card{position:relative;display:flex;flex-direction:column;background:rgba(14,7,11,.86);border:1px solid rgba(255,178,90,.24);
+ clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px));transition:border-color .3s,transform .3s}
+#rgp .rgp-card:hover{border-color:rgba(224,52,63,.7);transform:translateY(-3px)}
+#rgp .rgp-med{position:relative;aspect-ratio:16/10;overflow:hidden;background:var(--bg,#2a0b12)}
+#rgp .rgp-med .poster{position:absolute;inset:0;display:grid;place-items:center;font:600 clamp(2.4rem,9vw,3.6rem)/1 var(--serif,Georgia,serif);letter-spacing:.06em;color:rgba(255,255,255,.9);text-shadow:0 0 30px var(--ac,#e0343f);
+ background:radial-gradient(90% 90% at 30% 20%,var(--ac,#e0343f),transparent 70%),linear-gradient(160deg,var(--bg,#2a0b12),#08040a)}
+#rgp .rgp-med img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+#rgp .rgp-card:hover .rgp-med img{transform:scale(1.04)}
+#rgp .rgp-med::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(8,4,10,.8))}
+#rgp .rgp-b{padding:1.1rem 1.2rem 1.3rem;display:flex;flex-direction:column;gap:.55rem;flex:1}
+#rgp .rgp-k{font:400 .7rem var(--sans,system-ui);letter-spacing:.26em;text-transform:uppercase;color:var(--red-hi,#e0343f)}
+#rgp h3{margin:0;font:500 1.55rem/1.15 var(--serif,Georgia,serif)}
+#rgp .rgp-d{margin:0;font:300 .98rem/1.6 var(--sans,system-ui);color:rgba(239,230,214,.88)}
+#rgp .rgp-t{display:flex;flex-wrap:wrap;gap:.4rem;margin:.2rem 0 .5rem;padding:0;list-style:none}
+#rgp .rgp-t li{padding:.2rem .6rem;border:1px solid rgba(255,178,90,.3);font:400 .74rem var(--sans,system-ui);color:rgba(255,205,150,.92)}
+#rgp .rgp-go{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;min-height:44px;padding:0 1.3rem;text-decoration:none;color:#ffe9dc;font:500 .72rem var(--sans,system-ui);letter-spacing:.22em;text-transform:uppercase;
+ background:linear-gradient(180deg,#c42c37,#8c111b);box-shadow:0 0 22px rgba(224,52,63,.3),inset 0 0 0 1px rgba(255,210,190,.35)}
+#rgp .rgp-go:hover,#rgp .rgp-go:focus-visible{box-shadow:0 0 34px rgba(224,52,63,.6),inset 0 0 0 1px rgba(255,220,200,.6)}
+#rgp a:focus-visible,#rgp button:focus-visible{outline:2px solid var(--red-hi,#e0343f);outline-offset:3px}
+html.rm #rgp.on{animation:none}
