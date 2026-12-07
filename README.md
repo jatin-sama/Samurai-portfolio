@@ -128,12 +128,12 @@ Three depth-separated sheets (aura / figure / rim light), a vertex-shader sway a
 `npm run verify` will report a new hash after this change: update `tests/baseline.sha256` as described above.
 
 ## Ronin guide (Projects bridge)
-`src/js/25-ronin-guide.js` + `src/css/10-ronin-guide.css` + `src/data/ronin-portrait.b64`. The samurai that already waits on the Projects bridge speaks when the camera nears him.
-- `15-projects-crossing.js` computes `rk` (0..1, peak ~6 m before him): the camera drifts slightly toward him (look-at, x offset, 3 deg narrower fov) and calls `window.__rg.tick(rk, dz)` every frame.
-- The bubble works like the kitsune guide (typing text, Show me / Not now). Declining hides him until you walk back and approach again.
-- "Show me" opens the UI projects page (`#rgp`). Edit the `SITES` list at the top of the script to add or change cards. Previews: `src/public/shots/<name>.jpg`, else the site's own image, else a styled poster.
-- Voice: synthesised in Web Audio (drone, bell, formant murmur per typed letter, sword-draw shimmer); only plays while the sound toggle is on.
-- A "UI projects" button is also added at the end of the projects list, so the page is reachable without WebGL.
+`src/js/25-ronin-guide.js` + `src/css/10-ronin-guide.css` + `src/data/ronin-portrait.b64` + `src/public/voice/ronin-{first,return,no,yes}.mp3`.
+- The samurai already on the bridge speaks. `15-projects-crossing.js` turns the camera slightly toward him (`rk`), calls `window.__rg.tick(rk, dz, skipping)` each frame, and raycasts a hidden hit box on him so he can be clicked.
+- **Once per page load** (not stored: a refresh resets it): the first time you walk up to him (`dz` <= 7.5 m), the camera freezes (`__rgFreeze` + scroll lock), the voice plays and the bubble types over the length of the clip, then Show me / Not now appear. Esc = Not now.
+- Skip buttons/arrow keys past him, or walking back to him later, do not trigger him. A "Tap the samurai" button appears when you are near him; clicking him in the scene or that button plays the "return" line and freezes the camera again.
+- Voice only plays while the site's sound toggle is on; the text and freeze happen either way. Clips are fetched when you are ~90 m away. To re-cut or swap a clip, replace the mp3 (same name); gains are in `CLIPS`.
+- "Show me" opens the UI projects page (`#rgp`). Edit `SITES` at the top of the script. Previews: `src/public/shots/<name>.jpg`, else the site's own image, else a styled poster. A "UI projects" button is also at the end of the projects list (works without WebGL).
 
 ## Loading (models for Projects and Experience)
 The big models (`castle`, `exp-pillar-a/b/c`, `exp-bridge`, `exp-castle`, about 30 MB) used to download only when a section started, so they popped in late.

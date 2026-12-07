@@ -19,12 +19,14 @@ const n=P.length,m=n+2,S=24,zB=i=>-(i+1)*S,zR=zB(n-1)-34,stops=[0,...P.map((_,i)
 $('pbh2').textContent=(NUM[n]||n)+' builds. One crossing.';
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),sm=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
 const SERIF='"Cormorant Garamond","Hoefler Text",Georgia,serif',SANS='Jost,"Helvetica Neue",Arial,sans-serif',CJK='"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif';
-let renderer,scene,cam,lamp,moon,halo,stars,water,gateGlow,fog0,bd,castleG,MP=[],fl=0,nextFl=6,B=[],PP=[],lg,lp,ls,eg,ep,es,ronin,rgl,fov0=55,LN=70,EN=420;
-let ready=false,building=false,on=false,running=false,raf=0,act=-1,cur=0,tgt=0,mx=0,my=0,pz=0,dist=0,pulse=0,prevZ=0,hoverI=-1;
+let renderer,scene,cam,lamp,moon,halo,stars,water,gateGlow,fog0,bd,castleG,MP=[],fl=0,nextFl=6,B=[],PP=[],lg,lp,ls,eg,ep,es,ronin,rhit,rgl,fov0=55,LN=70,EN=420;
+let skipT=0,ready=false,building=false,on=false,running=false,raf=0,act=-1,cur=0,tgt=0,mx=0,my=0,pz=0,dist=0,pulse=0,prevZ=0,hoverI=-1;
 const rh=new T.Vector3(),tmp=new T.Vector3(),bp=new T.Vector3(),accC=P.map(p=>new T.Color(p.c)),base=new T.Color(0xffa862),tc=new T.Color();
 const span=()=>Math.max(1,track.offsetHeight-panel.clientHeight);
-const go=i=>panel.scrollTo({top:span()*i/(m-1),behavior:reduce?'auto':'smooth'});
+const go=i=>{if(window.__rg&&window.__rg.locked&&window.__rg.locked())return;skipT=performance.now()+2400;panel.scrollTo({top:span()*i/(m-1),behavior:reduce?'auto':'smooth'})};
 const read=()=>{tgt=clamp(panel.scrollTop/span(),0,1)*(m-1)};
+/* the ronin guide freezes the camera exactly where it is while he speaks */
+window.__rgFreeze=()=>{panel.scrollTop=cur/(m-1)*span();tgt=cur};
 /* ---------- sound (only when the SND toggle is on) ---------- */
 const sGate=()=>{JSND.play('mask1',{vol:.6});HAP(12)},sFocus=()=>{JSND.play('hover',{vol:1.2});HAP(5,90)};
 /* ---------- textures ---------- */
@@ -122,13 +124,13 @@ function init(){
   add(new T.ConeGeometry(.4,1.4,12),.78);add(new T.CylinderGeometry(.19,.28,.5,10),1.5);add(new T.SphereGeometry(.13,10,8),1.92);add(new T.ConeGeometry(.52,.26,18),2.15);
   const kt=add(new T.BoxGeometry(.035,.035,1.05),1.12,.3,.12);kt.rotation.y=-.25;
   rgl=new T.Sprite(new T.SpriteMaterial({map:gt,color:0xff3040,blending:T.AdditiveBlending,depthWrite:false,transparent:true,opacity:.35}));rgl.scale.set(3.4,3.4,1);rgl.position.set(0,.5,.2);g.add(rgl);
-  g.position.set(-1,.07,zR+20);g.rotation.y=.15;scene.add(g);ronin=g;
+  g.position.set(-1,.07,zR+20);g.rotation.y=.15;scene.add(g);ronin=g;{const hp=new T.Mesh(new T.BoxGeometry(1.9,2.9,1.7),new T.MeshBasicMaterial({visible:false}));hp.position.set(0,1.45,0);g.add(hp);rhit=hp}
   /* swap the placeholder for the samurai GLB (falls back to the placeholder if it can't load) */
   if(window.__loadSamurai)window.__loadSamurai(renderer,function(m){
    const bx=new T.Box3().setFromObject(m),sz=bx.getSize(new T.Vector3()),c=bx.getCenter(new T.Vector3()),S=2.3/sz.y;
    m.scale.setScalar(S);m.position.set(-c.x*S,-bx.min.y*S,-c.z*S);
    m.material.emissive=new T.Color(0x1a1010);m.material.emissiveIntensity=.6;
-   g.children.slice().forEach(ch=>{if(ch!==rgl)g.remove(ch)});g.add(m)},function(e){console.warn('Samurai GLB (projects) failed; keeping placeholder',e&&e.message||e)})}
+   g.children.slice().forEach(ch=>{if(ch!==rgl&&ch!==rhit)g.remove(ch)});g.add(m)},function(e){console.warn('Samurai GLB (projects) failed; keeping placeholder',e&&e.message||e)})}
  size();return true}
 function size(){if(!renderer)return;const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);cam.aspect=w/h;fov0=w/h<.8?72:55;cam.fov=fov0;cam.updateProjectionMatrix();track.style.height=(m*h)+'px'}
 /* ---------- ticks, card, input ---------- */
@@ -147,16 +149,17 @@ panel.addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY
 addEventListener('keydown',e=>{if(!running||e.target.closest&&e.target.closest('input,textarea'))return;
  if(e.key==='ArrowRight'){go(Math.min(m-1,Math.round(cur)+1));e.preventDefault()}else if(e.key==='ArrowLeft'){go(Math.max(0,Math.round(cur)-1));e.preventDefault()}});
 const ray=new T.Raycaster(),v2=new T.Vector2();
+const hitRonin=e=>{if(!rhit||!window.__rg||!window.__rg.canTap||!window.__rg.canTap())return false;const r=cv.getBoundingClientRect();v2.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(v2,cam);return ray.intersectObject(rhit,false).length>0};
 const pick=e=>{const r=cv.getBoundingClientRect();v2.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(v2,cam);const h=ray.intersectObjects(PP)[0];return h?h.object.userData.i:-1};
-cv.addEventListener('click',e=>{const i=pick(e);if(i<0)return;if(i===act){goBtn.classList.remove('nudge');void goBtn.offsetWidth;goBtn.classList.add('nudge');goBtn.focus({preventScroll:true})}else go(i+1)});
-cv.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;hoverI=pick(e);cv.style.cursor=hoverI>=0?'pointer':'default'});
+cv.addEventListener('click',e=>{if(hitRonin(e)){window.__rg.tap();return}const i=pick(e);if(i<0)return;if(i===act){goBtn.classList.remove('nudge');void goBtn.offsetWidth;goBtn.classList.add('nudge');goBtn.focus({preventScroll:true})}else go(i+1)});
+cv.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;hoverI=pick(e);cv.style.cursor=(hoverI>=0||hitRonin(e))?'pointer':'default'});
 /* ---------- loop ---------- */
 function tick(ts){if(!running)return;raf=requestAnimationFrame(tick);const t=ts/1000;
  cur+=(tgt-cur)*(reduce?1:.07);if(Math.abs(tgt-cur)<.0004)cur=tgt;
  const i0=Math.min(Math.floor(cur),m-2),f=cur-i0,e=f*f*f*(f*(6*f-15)+10),z=stops[i0]+(stops[i0+1]-stops[i0])*(.65*e+.35*f);
  const sp=Math.abs(z-pz);
  /* the ronin: the camera drifts a little toward him as it nears (rk 0..1, peaking ~6 m before him) and the guide bubble listens (js/25) */
- const rz=ronin?ronin.position.z:-1e9,rk=ronin?sm(1-Math.abs(z-(rz+6))/7):0;if(ronin&&window.__rg)window.__rg.tick(rk,z-rz);
+ const rz=ronin?ronin.position.z:-1e9,rk=ronin?sm(1-Math.abs(z-(rz+6))/7):0;if(ronin&&window.__rg)window.__rg.tick(rk,z-rz,performance.now()<skipT);
  for(let i=0;i<gates.length;i++)if(prevZ>gates[i]&&z<=gates[i]&&sp<30){pulse=1;sGate()}
  prevZ=z;pz=z;dist+=sp;pulse*=reduce?0:.94;
  const bob=reduce?0:Math.sin(dist*2.4)*.03*Math.min(sp*6,1);

@@ -23,7 +23,7 @@ self.addEventListener('fetch',e=>{
     const slow=new Promise(r=>setTimeout(()=>r(null),5000));
     try{const res=await Promise.race([net,slow]);if(res)return res}catch(_){}
     const hit=await caches.match('/');return hit||net})());return}
-  if(/\.(?:png|jpe?g|webp|svg|ico|woff2?)$/.test(url.pathname)||url.pathname.startsWith('/shots/')||url.pathname.startsWith('/vendor/')){
+  if(/\.(?:png|jpe?g|webp|svg|ico|woff2?|mp3)$/.test(url.pathname)||url.pathname.startsWith('/shots/')||url.pathname.startsWith('/voice/')||url.pathname.startsWith('/vendor/')){
    e.respondWith(caches.open(PAGES).then(async c=>{const hit=await c.match(req);const net=fetch(req).then(res=>{if(res.status===200)c.put(req,res.clone());return res}).catch(()=>hit);return hit||net}));return}
   return}
  if(CDN_HOSTS.includes(url.hostname)){
