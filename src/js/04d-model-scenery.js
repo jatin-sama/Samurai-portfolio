@@ -32,7 +32,7 @@ function decode(buf){
  b=sec[3][0];var hw=-1,v;
  for(i=0;i<m;i++){v=u8[b+i]|(u8[b+m+i]<<8)|(u8[b+2*m+i]<<16);if(v===0){hw++;idx[i]=hw}else idx[i]=hw+1-v}
  return{H:H,pos:pos,uv:uv,nor:nor,idx:idx,jb:new Uint8Array(buf,sec[4][0],sec[4][1]),jn:new Uint8Array(buf,sec[5][0],sec[5][1])}}
-function img(bytes){return new Promise(function(res,rej){var im=new Image(),u=URL.createObjectURL(new Blob([bytes],{type:'image/jpeg'}));im.onload=function(){URL.revokeObjectURL(u);res(im)};im.onerror=function(){rej(new Error('jpg'))};im.src=u})}
+function img(bytes){return new Promise(function(res,rej){var im=new Image(),u=URL.createObjectURL(new Blob([bytes],{type:'image/jpeg'}));im.onload=function(){URL.revokeObjectURL(u);(im.decode?im.decode().catch(function(){}):Promise.resolve()).then(function(){res(im)})};im.onerror=function(){rej(new Error('jpg'))};im.src=u})}
 function tex(im){var t=new T.Texture(im);t.flipY=false;t.encoding=T.LinearEncoding;t.anisotropy=16;t.needsUpdate=true;return t}
 function get(name){
  if(jobs[name])return jobs[name];

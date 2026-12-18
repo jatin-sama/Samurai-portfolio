@@ -9,11 +9,13 @@ var BIN=window.__JT_BIN,B=window.__binFetch,P=window.__binDl,doc=document,body=d
 if(!BIN||!B||!P||!Object.keys(BIN).length)return;
 var cn=navigator.connection||{};
 if(cn.saveData||/2g/.test(cn.effectiveType||'')||(navigator.deviceMemory&&navigator.deviceMemory<=2))return;
-var SETS={projects:['castle'],experience:['exp-pillar-b','exp-bridge','exp-pillar-c','exp-pillar-a','exp-castle']};
+var SETS={projects:['castle'],experience:['exp-pillar-b','exp-bridge','exp-pillar-a','exp-pillar-c','exp-castle']};
 var PANEL={projects:doc.getElementById('projects'),experience:doc.getElementById('experience')};
 var ORDER=SETS.projects.concat(SETS.experience).filter(function(n){return BIN[n]&&P.files[n]});
 var coarse=false;try{coarse=matchMedia('(pointer:coarse)').matches}catch(e){}
-var decodeAhead=!coarse||(navigator.deviceMemory&&navigator.deviceMemory>=6);
+var dm=navigator.deviceMemory||0;
+/* how many Experience models to decode ahead of time: all on desktop and well-equipped phones, the first three (the opening of the walk) on smaller ones */
+var AHEAD=(!coarse||dm>=4)?99:3,WARM=!coarse||dm>=4;
 var started=false,inflight=0,MAXF=(!cn.effectiveType||cn.effectiveType==='4g')?2:1,decoded={},dq=[],dbusy=false,fails={};
 function active(){for(var k in PANEL){var el=PANEL[k];if(el&&!el.hasAttribute('inert')&&body.classList.contains('ui-in'))return k}return ''}
 function next(){var a=active(),first=a?SETS[a]:[],i,n,list=first.concat(ORDER);
@@ -21,11 +23,11 @@ function next(){var a=active(),first=a?SETS[a]:[],i,n,list=first.concat(ORDER);
 function pump(){while(inflight<MAXF){var n=next();if(!n)return;go(n)}}
 function go(n){inflight++;B(BIN[n],true).then(function(){fails[n]=0;queueDecode(n)},function(){fails[n]=(fails[n]||0)+1;if(fails[n]<3)setTimeout(function(){P.files[n].started=false;pump()},4000);else fails[n]=9}).then(function(){inflight--;pump()})}
 /* decode while idle: one model at a time, with a breather in between so scrolling stays smooth */
-function queueDecode(n){if(!decodeAhead||decoded[n])return;decoded[n]=1;dq.push(n);runDecode()}
+function queueDecode(n){var xi=SETS.experience.indexOf(n);if(decoded[n]||(xi>=AHEAD))return;decoded[n]=1;dq.push(n);runDecode()}
 function runDecode(){if(dbusy||!dq.length)return;dbusy=true;var n=dq.shift();
  var idle=window.requestIdleCallback||function(f){return setTimeout(f,300)};
  idle(function(){var job;try{job=n==='castle'?(window.__castleLoad&&window.__castleLoad()):(window.__scenery&&window.__scenery.ok&&window.__scenery.ok()?window.__scenery.get(n):null)}catch(e){}
-  Promise.resolve(job).catch(function(){}).then(function(){setTimeout(function(){dbusy=false;runDecode()},1400)})},{timeout:4000})}
+  Promise.resolve(job).catch(function(){}).then(function(){if(WARM&&n!=='castle')setTimeout(function(){if(window.__expWarm)window.__expWarm()},400);setTimeout(function(){dbusy=false;runDecode()},900)})},{timeout:4000})}
 function start(){if(started)return;started=true;pump();doc.addEventListener('visibilitychange',pump)}
 /* wait for the intro loader to leave, then a short pause, so the hero gets the whole connection first */
 var w=setInterval(function(){if(doc.getElementById('ldr')||!body.classList.contains('ui-in'))return;clearInterval(w);setTimeout(start,1500)},300);

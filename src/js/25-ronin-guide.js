@@ -10,9 +10,9 @@ var reduce=(window.__RM===true);
 var SITES=[
  {name:'Reble',kind:'Artist website concept',desc:'A dark, cinematic home for Meghalaya rapper Reble (Daiaphi Lamare): a two-persona hero, music, live dates, film credits, a concept store and bookings.',tags:['Concept site','Music','Store','Bookings'],url:'https://reble-demo-site.vercel.app/',ac:'#d11f3a',bg:'#2a0a10',glyph:'REBLE',img:['/shots/reble.jpg','https://reble-demo-site.vercel.app/assets/p7.jpg']},
  {name:'Raftaar',kind:'Artist website concept',desc:'Story timeline, music archive, live dates, store, the Kalamkaar label, a press kit and bookings, all in one place.',tags:['Concept site','Timeline','Music archive','Press kit'],url:'https://raftaar-demo-site.vercel.app/',ac:'#e0a84a',bg:'#1b1408',glyph:'RAFTAAR',img:['/shots/raftaar.jpg']}];
-var CLIPS={first:{u:'/voice/ronin-first.mp3',g:1,t:'Traveler\u2026 you crossed the whole bridge. Want to see more <b>cool UI projects</b> and templates?'},
- ret:{u:'/voice/ronin-return.mp3',g:1,t:'You return\u2026 the <b>UI scrolls</b> are still sealed. Shall I open them?'},
- no:{u:'/voice/ronin-no.mp3',g:1.5,t:'Then go in peace\u2026 the gate awaits.'},
+var CLIPS={first:{u:'/voice/ronin-first.mp3',g:1.1,t:'Traveler\u2026 you crossed the whole bridge. Want to see more <b>cool UI projects</b> and templates?'},
+ ret:{u:'/voice/ronin-return.mp3',g:.8,t:'You return\u2026 the <b>UI scrolls</b> are still sealed. Shall I open them?'},
+ no:{u:'/voice/ronin-no.mp3',g:1.1,t:'Then go in peace\u2026 the gate awaits.'},
  yes:{u:'/voice/ronin-yes.mp3',g:1,t:'Follow the blade\u2026 the <b>scrolls</b> open.'}},
  YES='Show me',NO='Not now';
 function ev(n,x){try{window.JT&&JT.track(n,x||{})}catch(e){}}
@@ -40,7 +40,7 @@ function lock(){if(locked)return;locked=true;if(window.__rgFreeze)window.__rgFre
 function unlock(){if(!locked)return;locked=false;panel.classList.remove('rg-lock');
  removeEventListener('wheel',blockW,true);removeEventListener('touchmove',blockW,true);removeEventListener('keydown',blockK,true)}
 /* ---- the bubble ---- */
-var rg=null,tx,sr,row,typeT=null,shown=false,done=false,armed=true,autoDone=false,portrait='',timers=[],page=null,pageLast=null,lastK=0,tapEl=null;
+var rg=null,tx,sr,row,typeT=null,shown=false,done=false,armed=true,autoDone=false,portrait='',timers=[],page=null,pageLast=null,lastK=0,lastDz=99,tapEl=null;
 function later(fn,ms){var t=setTimeout(fn,ms);timers.push(t);return t}
 function build(){if(rg)return;
  rg=document.createElement('div');rg.id='rg';rg.setAttribute('role','group');rg.setAttribute('aria-label','The ronin');
@@ -65,8 +65,9 @@ function show(how){if(shown||page&&page.classList.contains('on'))return;build();
 function decline(){if(!shown||done)return;done=true;ev('ronin_decline');row.classList.remove('on');say('no',function(){later(hide,1100)})}
 function accept(){if(!shown||done)return;done=true;ev('ronin_accept');row.classList.remove('on');say('yes',function(){later(function(){hide();openPage()},700)})}
 /* ---- "Tap the samurai": the way back to him once the automatic greeting has happened ---- */
-function setTap(on){if(on&&!tapEl){tapEl=document.createElement('button');tapEl.type='button';tapEl.className='rg-tap';tapEl.setAttribute('aria-label','Speak with the samurai');tapEl.innerHTML='<i aria-hidden="true"></i>Tap the samurai';tapEl.addEventListener('click',function(){show('tap')});body.appendChild(tapEl)}
- if(tapEl)tapEl.classList.toggle('on',!!on)}
+/* the visible cue is the floating mark above him in the 3D scene (15-projects-crossing.js reads hint()); this button only exists for keyboard and screen-reader users and appears when focused */
+function setTap(on){if(!tapEl){tapEl=document.createElement('button');tapEl.type='button';tapEl.className='rg-tap';tapEl.setAttribute('aria-label','Speak with the samurai');tapEl.textContent='Speak with the samurai';tapEl.tabIndex=-1;tapEl.addEventListener('click',function(){show('tap')});body.appendChild(tapEl)}
+ tapEl.tabIndex=on?0:-1;tapEl.setAttribute('aria-hidden',on?'false':'true')}
 /* ---- the UI projects page ---- */
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function buildPage(){if(page)return;page=document.createElement('div');page.id='rgp';page.setAttribute('role','dialog');page.setAttribute('aria-modal','true');page.setAttribute('aria-labelledby','rgpH');
@@ -86,7 +87,7 @@ function closePage(){if(!page||!page.classList.contains('on'))return;page.classL
 /* ---- hooks ---- */
 window.__rg={
  /* called every frame by the projects bridge: k = how near the camera is to him (0..1), dz = metres before him (positive = still approaching), skip = the visitor jumped with a button or arrow key */
- tick:function(k,dz,skip){lastK=k;
+ tick:function(k,dz,skip){lastK=k;lastDz=dz;
   if(dz<90)loadAll();
   if(dz>18)armed=true;
   if(!autoDone){
@@ -94,6 +95,7 @@ window.__rg={
    else if(!shown&&dz<-8)autoDone=true}
   setTap(autoDone&&!shown&&!(page&&page.classList.contains('on'))&&k>.2&&dz>-4)},
  canTap:function(){return autoDone&&!shown&&lastK>.15},
+ hint:function(){return autoDone&&!shown&&!(page&&page.classList.contains('on'))&&lastK>.2&&lastDz>-4},
  tap:function(){show('tap')},
  locked:function(){return locked},
  open:function(){hide();openPage()}};

@@ -131,14 +131,14 @@ Three depth-separated sheets (aura / figure / rim light), a vertex-shader sway a
 `src/js/25-ronin-guide.js` + `src/css/10-ronin-guide.css` + `src/data/ronin-portrait.b64` + `src/public/voice/ronin-{first,return,no,yes}.mp3`.
 - The samurai already on the bridge speaks. `15-projects-crossing.js` turns the camera slightly toward him (`rk`), calls `window.__rg.tick(rk, dz, skipping)` each frame, and raycasts a hidden hit box on him so he can be clicked.
 - **Once per page load** (not stored: a refresh resets it): the first time you walk up to him (`dz` <= 7.5 m), the camera freezes (`__rgFreeze` + scroll lock), the voice plays and the bubble types over the length of the clip, then Show me / Not now appear. Esc = Not now.
-- Skip buttons/arrow keys past him, or walking back to him later, do not trigger him. A "Tap the samurai" button appears when you are near him; clicking him in the scene or that button plays the "return" line and freezes the camera again.
-- Voice only plays while the site's sound toggle is on; the text and freeze happen either way. Clips are fetched when you are ~90 m away. To re-cut or swap a clip, replace the mp3 (same name); gains are in `CLIPS`.
+- Skip buttons/arrow keys past him, or walking back to him later, do not trigger him. Instead a floating "Tap the samurai" mark (a canvas sprite with a red 侍 seal, built in `15-projects-crossing.js`) hovers above his hat while you are near; clicking/tapping him or the mark plays the "return" line and freezes the camera again. Keyboard users get a hidden button that shows on focus.
+- Voice (your four ElevenLabs clips in `public/voice/`) only plays while the site's sound toggle is on; the text and freeze happen either way. Clips are fetched when you are ~90 m away. To swap a clip, replace the mp3 (same name); per-clip volume is `g` in `CLIPS`.
 - "Show me" opens the UI projects page (`#rgp`). Edit `SITES` at the top of the script. Previews: `src/public/shots/<name>.jpg`, else the site's own image, else a styled poster. A "UI projects" button is also at the end of the projects list (works without WebGL).
 
 ## Loading (models for Projects and Experience)
 The big models (`castle`, `exp-pillar-a/b/c`, `exp-bridge`, `exp-castle`, about 30 MB) used to download only when a section started, so they popped in late.
 - `js/00-bin.js`: one shared, progress-tracked fetch (`__binFetch`) for these files; `build.mjs` now also writes their sizes to `window.__JT_BINSZ` so progress is real bytes.
-- `js/26-preload.js`: after the intro loader has gone, downloads them one or two at a time at low priority (the section you are in goes first; otherwise castle, then spires and bridges in walk order, the Experience castle last) and keeps the compressed bytes in memory. On desktop-class devices it also decodes each model while idle. Skipped on data-saver, 2g and low-memory devices (the scenes then load on demand as before).
+- `js/26-preload.js`: after the intro loader has gone, downloads them one or two at a time at low priority (the section you are in goes first; otherwise the Projects castle, then Experience in walk order: spire B, bridge, spire A, spire C, castle last) and keeps the compressed bytes in memory. On desktop-class devices it also decodes each model while idle. Skipped on data-saver, 2g and low-memory devices (the scenes then load on demand as before).
 - If a visitor gets to Projects or Experience before their files are in, a small chip ("Preparing the path 63%") shows the real progress. Nothing was downsized or recompressed: the same files, the same quality.
 - `04b` and `04d` read through `__binFetch`, so a file is never downloaded twice.
 
@@ -149,3 +149,4 @@ The big models (`castle`, `exp-pillar-a/b/c`, `exp-bridge`, `exp-castle`, about 
 - Three.js, GSAP and Google Fonts: stale-while-revalidate. Analytics, forms and anything else are never cached.
 - The preloader's background downloads pass through it, so they are cached as they arrive.
 - To force every visitor to refetch everything, bump `STATIC` in `sw.js`.
+- Decoding ahead: each downloaded model is decoded while idle (all of them on desktop and phones with 4 GB+, the first three on smaller phones), JPEG textures are decoded off the main thread (`img.decode()` in `04d`), and on capable devices `window.__expWarm()` (in `11-experience-ascent.js`) builds the Experience scene early and uploads shaders/textures one at a time, so the walk starts with everything already on the GPU.

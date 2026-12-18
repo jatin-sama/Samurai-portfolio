@@ -317,6 +317,12 @@ var tgt=S.map(window.__expVal||0),old=S.u;
  var cur=document.querySelector('#tl>li.xp.cur .org'),name=cur?cur.textContent:'Trailhead';if(ch&&name!==hudCh){hudCh=name;ch.textContent=name}
   updScenery(now,t);
  S.R.render(S.scene,S.cam)}
+/* Called by 26-preload.js once a model has been downloaded and decoded: builds the scene while the visitor is elsewhere and uploads textures and shaders one at a time, so the walk starts with everything already on the GPU. */
+var warmSeen=[];
+function warmGpu(){if(!S||!S.scn||failed)return;var q=[];S.scn.forEach(function(g){g.traverse(function(o){var u=o.material&&o.material.uniforms;if(!u)return;['map','nmap'].forEach(function(k){var t=u[k]&&u[k].value;if(t&&warmSeen.indexOf(t)<0){warmSeen.push(t);q.push(t)}})})});
+ if(!q.length)return;try{S.R.compile(S.scene,S.cam)}catch(e){}
+ (function step(){var t=q.shift();if(!t)return;try{S.R.initTexture(t)}catch(e){}setTimeout(step,160)})()}
+window.__expWarm=function(){if(failed)return;try{if(!S){if(!(window.__scenery&&window.__scenery.ok()))return;init()}}catch(e){S=null;return}setTimeout(warmGpu,250)};
 function activate(){
  if(failed||!on())return;
  try{if(!S)init();body.classList.add('x3d');size();if(!running){running=true;S.last=performance.now();requestAnimationFrame(frame)}window.__cov11=true;showUI(true)}

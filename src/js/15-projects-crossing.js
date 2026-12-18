@@ -19,7 +19,7 @@ const n=P.length,m=n+2,S=24,zB=i=>-(i+1)*S,zR=zB(n-1)-34,stops=[0,...P.map((_,i)
 $('pbh2').textContent=(NUM[n]||n)+' builds. One crossing.';
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),sm=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
 const SERIF='"Cormorant Garamond","Hoefler Text",Georgia,serif',SANS='Jost,"Helvetica Neue",Arial,sans-serif',CJK='"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif';
-let renderer,scene,cam,lamp,moon,halo,stars,water,gateGlow,fog0,bd,castleG,MP=[],fl=0,nextFl=6,B=[],PP=[],lg,lp,ls,eg,ep,es,ronin,rhit,rgl,fov0=55,LN=70,EN=420;
+let renderer,scene,cam,lamp,moon,halo,stars,water,gateGlow,fog0,bd,castleG,MP=[],fl=0,nextFl=6,B=[],PP=[],lg,lp,ls,eg,ep,es,ronin,rhit,tapLbl,rgl,fov0=55,LN=70,EN=420;
 let skipT=0,ready=false,building=false,on=false,running=false,raf=0,act=-1,cur=0,tgt=0,mx=0,my=0,pz=0,dist=0,pulse=0,prevZ=0,hoverI=-1;
 const rh=new T.Vector3(),tmp=new T.Vector3(),bp=new T.Vector3(),accC=P.map(p=>new T.Color(p.c)),base=new T.Color(0xffa862),tc=new T.Color();
 const span=()=>Math.max(1,track.offsetHeight-panel.clientHeight);
@@ -124,13 +124,15 @@ function init(){
   add(new T.ConeGeometry(.4,1.4,12),.78);add(new T.CylinderGeometry(.19,.28,.5,10),1.5);add(new T.SphereGeometry(.13,10,8),1.92);add(new T.ConeGeometry(.52,.26,18),2.15);
   const kt=add(new T.BoxGeometry(.035,.035,1.05),1.12,.3,.12);kt.rotation.y=-.25;
   rgl=new T.Sprite(new T.SpriteMaterial({map:gt,color:0xff3040,blending:T.AdditiveBlending,depthWrite:false,transparent:true,opacity:.35}));rgl.scale.set(3.4,3.4,1);rgl.position.set(0,.5,.2);g.add(rgl);
-  g.position.set(-1,.07,zR+20);g.rotation.y=.15;scene.add(g);ronin=g;{const hp=new T.Mesh(new T.BoxGeometry(1.9,2.9,1.7),new T.MeshBasicMaterial({visible:false}));hp.position.set(0,1.45,0);g.add(hp);rhit=hp}
+  g.position.set(-1,.07,zR+20);g.rotation.y=.15;scene.add(g);ronin=g;{const hp=new T.Mesh(new T.BoxGeometry(1.9,2.9,1.7),new T.MeshBasicMaterial({visible:false}));hp.position.set(0,1.45,0);g.add(hp);rhit=hp;
+   /* the floating "tap the samurai" mark above his hat: appears once the automatic greeting has happened and the camera is near him */
+   tapLbl=new T.Sprite(new T.SpriteMaterial({map:tapTex(),transparent:true,depthTest:false,depthWrite:false,opacity:0,fog:false}));tapLbl.scale.set(2.1,1.05,1);tapLbl.position.set(0,3.2,0);tapLbl.renderOrder=20;tapLbl.visible=false;g.add(tapLbl)}
   /* swap the placeholder for the samurai GLB (falls back to the placeholder if it can't load) */
   if(window.__loadSamurai)window.__loadSamurai(renderer,function(m){
    const bx=new T.Box3().setFromObject(m),sz=bx.getSize(new T.Vector3()),c=bx.getCenter(new T.Vector3()),S=2.3/sz.y;
    m.scale.setScalar(S);m.position.set(-c.x*S,-bx.min.y*S,-c.z*S);
    m.material.emissive=new T.Color(0x1a1010);m.material.emissiveIntensity=.6;
-   g.children.slice().forEach(ch=>{if(ch!==rgl&&ch!==rhit)g.remove(ch)});g.add(m)},function(e){console.warn('Samurai GLB (projects) failed; keeping placeholder',e&&e.message||e)})}
+   g.children.slice().forEach(ch=>{if(ch!==rgl&&ch!==rhit&&ch!==tapLbl)g.remove(ch)});g.add(m)},function(e){console.warn('Samurai GLB (projects) failed; keeping placeholder',e&&e.message||e)})}
  size();return true}
 function size(){if(!renderer)return;const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);cam.aspect=w/h;fov0=w/h<.8?72:55;cam.fov=fov0;cam.updateProjectionMatrix();track.style.height=(m*h)+'px'}
 /* ---------- ticks, card, input ---------- */
@@ -149,7 +151,14 @@ panel.addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY
 addEventListener('keydown',e=>{if(!running||e.target.closest&&e.target.closest('input,textarea'))return;
  if(e.key==='ArrowRight'){go(Math.min(m-1,Math.round(cur)+1));e.preventDefault()}else if(e.key==='ArrowLeft'){go(Math.max(0,Math.round(cur)-1));e.preventDefault()}});
 const ray=new T.Raycaster(),v2=new T.Vector2();
-const hitRonin=e=>{if(!rhit||!window.__rg||!window.__rg.canTap||!window.__rg.canTap())return false;const r=cv.getBoundingClientRect();v2.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(v2,cam);return ray.intersectObject(rhit,false).length>0};
+const tapTex=()=>{const c=document.createElement('canvas');c.width=512;c.height=256;const x=c.getContext('2d');x.textAlign='center';let co=false;try{co=matchMedia('(pointer:coarse)').matches}catch(e){}
+ x.shadowColor='rgba(224,52,63,.9)';x.shadowBlur=16;x.fillStyle='#b3202c';x.fillRect(218,14,76,76);x.shadowBlur=0;x.strokeStyle='rgba(255,226,200,.55)';x.lineWidth=2;x.strokeRect(224,20,64,64);
+ x.fillStyle='#f3ead6';x.font='800 54px '+CJK;x.textBaseline='middle';x.fillText('\u4F8D',256,54);
+ x.textBaseline='alphabetic';x.shadowColor='rgba(224,52,63,.95)';x.shadowBlur=14;x.fillStyle='#f3ead6';x.font='500 30px '+SANS;const ls='letterSpacing' in x;if(ls)x.letterSpacing='6px';x.fillText((co?'TAP':'CLICK')+' THE SAMURAI',256+(ls?3:0),142);
+ const lg=x.createLinearGradient(0,160,0,228);lg.addColorStop(0,'rgba(224,52,63,.9)');lg.addColorStop(1,'rgba(224,52,63,0)');x.shadowBlur=0;x.fillStyle=lg;x.fillRect(255,160,2,68);
+ x.fillStyle='#ff5a66';x.shadowColor='rgba(255,90,100,1)';x.shadowBlur=14;x.beginPath();x.arc(256,238,6,0,6.283);x.fill();
+ const t=new T.CanvasTexture(c);t.anisotropy=4;t.generateMipmaps=false;t.minFilter=T.LinearFilter;return t};
+const hitRonin=e=>{if(!rhit||!window.__rg||!window.__rg.canTap||!window.__rg.canTap())return false;const r=cv.getBoundingClientRect();v2.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(v2,cam);return ray.intersectObjects(tapLbl&&tapLbl.visible?[rhit,tapLbl]:[rhit],false).length>0};
 const pick=e=>{const r=cv.getBoundingClientRect();v2.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(v2,cam);const h=ray.intersectObjects(PP)[0];return h?h.object.userData.i:-1};
 cv.addEventListener('click',e=>{if(hitRonin(e)){window.__rg.tap();return}const i=pick(e);if(i<0)return;if(i===act){goBtn.classList.remove('nudge');void goBtn.offsetWidth;goBtn.classList.add('nudge');goBtn.focus({preventScroll:true})}else go(i+1)});
 cv.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;hoverI=pick(e);cv.style.cursor=(hoverI>=0||hitRonin(e))?'pointer':'default'});
@@ -159,6 +168,7 @@ function tick(ts){if(!running)return;raf=requestAnimationFrame(tick);const t=ts/
  const i0=Math.min(Math.floor(cur),m-2),f=cur-i0,e=f*f*f*(f*(6*f-15)+10),z=stops[i0]+(stops[i0+1]-stops[i0])*(.65*e+.35*f);
  const sp=Math.abs(z-pz);
  /* the ronin: the camera drifts a little toward him as it nears (rk 0..1, peaking ~6 m before him) and the guide bubble listens (js/25) */
+ if(tapLbl){const want=(window.__rg&&window.__rg.hint&&window.__rg.hint())?1:0,mm=tapLbl.material;mm.opacity+=(want-mm.opacity)*.12;tapLbl.visible=mm.opacity>.02;if(tapLbl.visible)tapLbl.position.y=3.2+Math.sin(t*1.7)*.07}
  const rz=ronin?ronin.position.z:-1e9,rk=ronin?sm(1-Math.abs(z-(rz+6))/7):0;if(ronin&&window.__rg)window.__rg.tick(rk,z-rz,performance.now()<skipT);
  for(let i=0;i<gates.length;i++)if(prevZ>gates[i]&&z<=gates[i]&&sp<30){pulse=1;sGate()}
  prevZ=z;pz=z;dist+=sp;pulse*=reduce?0:.94;
