@@ -10,7 +10,8 @@ var reduce=(window.__RM===true);
 var SITES=[
  {name:'Reble',kind:'Artist website concept',desc:'A dark, cinematic home for Meghalaya rapper Reble (Daiaphi Lamare): a two-persona hero, music, live dates, film credits, a concept store and bookings.',tags:['Concept site','Music','Store','Bookings'],url:'https://reble-demo-site.vercel.app/',ac:'#d11f3a',bg:'#2a0a10',glyph:'REBLE',img:['/shots/reble.jpg','https://reble-demo-site.vercel.app/assets/p7.jpg']},
  {name:'Raftaar',kind:'Artist website concept',desc:'Story timeline, music archive, live dates, store, the Kalamkaar label, a press kit and bookings, all in one place.',tags:['Concept site','Timeline','Music archive','Press kit'],url:'https://raftaar-demo-site.vercel.app/',ac:'#e0a84a',bg:'#1b1408',glyph:'RAFTAAR',img:['/shots/raftaar.jpg']}];
-var CLIPS={first:{u:'/voice/ronin-first.mp3',g:1.1,t:'Traveler\u2026 you crossed the whole bridge. Want to see more <b>cool UI projects</b> and templates?'},
+var CLIPS={first:{u:'/voice/ronin-first.mp3',g:1.1,t:'Traveler\u2026 you have walked a long road. The night is old, and the bridge remembers every step. Listen\u2026 and I will show you what waits beyond the gate.'},
+ offer:{u:'/voice/ronin-offer.mp3',g:1,t:'Want to see more <b>cool UI projects</b> and templates?'},
  ret:{u:'/voice/ronin-return.mp3',g:.8,t:'You return\u2026 the <b>UI scrolls</b> are still sealed. Shall I open them?'},
  no:{u:'/voice/ronin-no.mp3',g:1.1,t:'Then go in peace\u2026 the gate awaits.'},
  yes:{u:'/voice/ronin-yes.mp3',g:1,t:'Follow the blade\u2026 the <b>scrolls</b> open.'}},
@@ -61,7 +62,7 @@ function show(how){if(shown||page&&page.classList.contains('on'))return;build();
  var k=how==='auto'?'first':'ret';ev('ronin_shown',{how:how});lock();
  row.classList.remove('on');tx.innerHTML='';rg.classList.remove('out');rg.classList.add('on');
  requestAnimationFrame(function(){requestAnimationFrame(function(){rg.classList.add('in')})});
- later(function(){say(k,function(){later(showButtons,250)})},900)}
+ later(function(){say(k,function(){if(k==='first')later(function(){say('offer',function(){later(showButtons,250)})},700);else later(showButtons,250)})},900)}
 function decline(){if(!shown||done)return;done=true;ev('ronin_decline');row.classList.remove('on');say('no',function(){later(hide,1100)})}
 function accept(){if(!shown||done)return;done=true;ev('ronin_accept');row.classList.remove('on');say('yes',function(){later(function(){hide();openPage()},700)})}
 /* ---- "Tap the samurai": the way back to him once the automatic greeting has happened ---- */

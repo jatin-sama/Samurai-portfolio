@@ -260,7 +260,7 @@ function init(){
    else if(w.t<1.1){w.t+=dt;var k=w.t/1.1;w.sp.scale.setScalar(3.6+k*12);w.sp.material.opacity=(1-k)*.9;w.core.material.opacity=(1-k)}else{w.sp.material.opacity=0;w.core.material.opacity=0}});
   if(toastT>0){toastT-=dt;if(toastT<=0)toast.style.opacity=0}
   if(S.pulse>0){S.pulse-=dt;S.halo.material.opacity=.42+.5*Math.min(1,S.pulse);S.halo.scale.setScalar(280+50*Math.sin(S.pulse*3))}else if(S.halo.material.opacity>.43){S.halo.material.opacity=.42}};
- S={pr:Math.min(window.devicePixelRatio||1,2.2),fw:0,fx:0,fy:0,fz:0,focus:function(v){var bw=0,bk=-1;for(var k=0;k<signs.length;k++){var dv=Math.abs(v-(signs[k].k+1)/(nCh+1)),w=Math.max(0,1-dv/.045);w=w*w*(3-2*w);if(w>bw){bw=w;bk=k}}return bk<0?{w:0}:{w:bw,c:signs[bk].cen}},pet:pet,R:R,scene:scene,cam:cam,P:P,TG:TG,LEN:LEN,gates:gates,glows:glows,u:0,last:0,lamp:lamp,stars:stars,moon:moon,mist:mist,shoot:shoot,baseFov:62,roll:0,map:mapU,tick:storyTick,halo:halo,pulse:0,chip:chip,toast:toast};
+ S={pr:Math.min(window.devicePixelRatio||1,2.2),fw:0,fx:0,fy:0,fz:0,slow:function(v){var m=0,k,dv,w;for(k=0;k<signs.length;k++){dv=Math.abs(v-(signs[k].k+1)/(nCh+1));w=Math.max(0,1-dv/.085);w=w*w*(3-2*w);if(w>m)m=w}return 1-.62*m},focus:function(v){var bw=0,bk=-1;for(var k=0;k<signs.length;k++){var dv=Math.abs(v-(signs[k].k+1)/(nCh+1)),w=Math.max(0,1-dv/.045);w=w*w*(3-2*w);if(w>bw){bw=w;bk=k}}return bk<0?{w:0}:{w:bw,c:signs[bk].cen}},pet:pet,R:R,scene:scene,cam:cam,P:P,TG:TG,LEN:LEN,gates:gates,glows:glows,u:0,last:0,lamp:lamp,stars:stars,moon:moon,mist:mist,shoot:shoot,baseFov:62,roll:0,map:mapU,tick:storyTick,halo:halo,pulse:0,chip:chip,toast:toast};
  try{addScenery(W)}catch(e){try{console.warn('Ascent scenery',e)}catch(x){}}
  size();return S}
 /* Scenery (04d + data/exp-*.bin.gz): the walk is a chain of five rope bridges, each anchored on the summit of a rock spire at both ends; more spires stand further out, the castle waits beyond the last one.
@@ -317,12 +317,7 @@ var tgt=S.map(window.__expVal||0),old=S.u;
  var cur=document.querySelector('#tl>li.xp.cur .org'),name=cur?cur.textContent:'Trailhead';if(ch&&name!==hudCh){hudCh=name;ch.textContent=name}
   updScenery(now,t);
  S.R.render(S.scene,S.cam)}
-/* Called by 26-preload.js once a model has been downloaded and decoded: builds the scene while the visitor is elsewhere and uploads textures and shaders one at a time, so the walk starts with everything already on the GPU. */
-var warmSeen=[];
-function warmGpu(){if(!S||!S.scn||failed)return;var q=[];S.scn.forEach(function(g){g.traverse(function(o){var u=o.material&&o.material.uniforms;if(!u)return;['map','nmap'].forEach(function(k){var t=u[k]&&u[k].value;if(t&&warmSeen.indexOf(t)<0){warmSeen.push(t);q.push(t)}})})});
- if(!q.length)return;try{S.R.compile(S.scene,S.cam)}catch(e){}
- (function step(){var t=q.shift();if(!t)return;try{S.R.initTexture(t)}catch(e){}setTimeout(step,160)})()}
-window.__expWarm=function(){if(failed)return;try{if(!S){if(!(window.__scenery&&window.__scenery.ok()))return;init()}}catch(e){S=null;return}setTimeout(warmGpu,250)};
+window.__expSlow=function(v){if(!S||!S.slow)return 1;return S.slow(v)};
 function activate(){
  if(failed||!on())return;
  try{if(!S)init();body.classList.add('x3d');size();if(!running){running=true;S.last=performance.now();requestAnimationFrame(frame)}window.__cov11=true;showUI(true)}
@@ -332,6 +327,6 @@ if(location.hash==='#experience')setTimeout(activate,60);
 addEventListener('resize',size);
 panel.addEventListener('pointermove',function(e){px=e.clientX/innerWidth-.5;py=e.clientY/innerHeight-.5});
 var ty=null;panel.addEventListener('touchstart',function(e){ty=e.target.closest&&e.target.closest('#tl')?null:e.touches[0].clientY},{passive:true});
-panel.addEventListener('touchmove',function(e){if(ty==null||!running)return;var y=e.touches[0].clientY,dy=ty-y;ty=y;if(window.__expSet)window.__expSet((window.__expVal||0)+dy/650)},{passive:true});
+panel.addEventListener('touchmove',function(e){if(ty==null||!running)return;var y=e.touches[0].clientY,dy=ty-y;ty=y;if(window.__expSet)window.__expSet((window.__expVal||0)+dy/2300*(window.__expSlow?window.__expSlow(window.__expVal||0):1))},{passive:true});
 document.addEventListener('visibilitychange',function(){if(document.hidden)running=false;else if(on()&&S&&!failed)activate()});
 })();

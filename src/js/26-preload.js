@@ -2,7 +2,7 @@
 /* Preloader for the Projects castle and the Experience spires/bridge/castle (about 30 MB of models).
    Nothing here delays the first screen: it starts after the intro has finished, downloads one or two files at a time at low priority,
    in the order the visitor will need them (the section they are in goes first), and keeps the compressed bytes in memory so the scenes read them instantly.
-   On desktop-class devices it also decodes each model while the page is idle, so the geometry and textures are ready before the walk starts.
+   It also decodes each model while the page is idle (one at a time, with pauses), so the geometry is ready before the walk starts.
    If a visitor still arrives early, a small chip shows the real download progress of what that section needs. */
 (function(){
 var BIN=window.__JT_BIN,B=window.__binFetch,P=window.__binDl,doc=document,body=doc.body;
@@ -15,7 +15,7 @@ var ORDER=SETS.projects.concat(SETS.experience).filter(function(n){return BIN[n]
 var coarse=false;try{coarse=matchMedia('(pointer:coarse)').matches}catch(e){}
 var dm=navigator.deviceMemory||0;
 /* how many Experience models to decode ahead of time: all on desktop and well-equipped phones, the first three (the opening of the walk) on smaller ones */
-var AHEAD=(!coarse||dm>=4)?99:3,WARM=!coarse||dm>=4;
+var AHEAD=(!coarse||dm>=4)?99:3;
 var started=false,inflight=0,MAXF=(!cn.effectiveType||cn.effectiveType==='4g')?2:1,decoded={},dq=[],dbusy=false,fails={};
 function active(){for(var k in PANEL){var el=PANEL[k];if(el&&!el.hasAttribute('inert')&&body.classList.contains('ui-in'))return k}return ''}
 function next(){var a=active(),first=a?SETS[a]:[],i,n,list=first.concat(ORDER);
@@ -27,7 +27,7 @@ function queueDecode(n){var xi=SETS.experience.indexOf(n);if(decoded[n]||(xi>=AH
 function runDecode(){if(dbusy||!dq.length)return;dbusy=true;var n=dq.shift();
  var idle=window.requestIdleCallback||function(f){return setTimeout(f,300)};
  idle(function(){var job;try{job=n==='castle'?(window.__castleLoad&&window.__castleLoad()):(window.__scenery&&window.__scenery.ok&&window.__scenery.ok()?window.__scenery.get(n):null)}catch(e){}
-  Promise.resolve(job).catch(function(){}).then(function(){if(WARM&&n!=='castle')setTimeout(function(){if(window.__expWarm)window.__expWarm()},400);setTimeout(function(){dbusy=false;runDecode()},900)})},{timeout:4000})}
+  Promise.resolve(job).catch(function(){}).then(function(){setTimeout(function(){dbusy=false;runDecode()},900)})},{timeout:4000})}
 function start(){if(started)return;started=true;pump();doc.addEventListener('visibilitychange',pump)}
 /* wait for the intro loader to leave, then a short pause, so the hero gets the whole connection first */
 var w=setInterval(function(){if(doc.getElementById('ldr')||!body.classList.contains('ui-in'))return;clearInterval(w);setTimeout(start,1500)},300);

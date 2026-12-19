@@ -12,6 +12,8 @@ function set(v){val=Math.max(0,Math.min(1,v));window.__expVal=val;gate.style.set
 function finish(){done=true;drag=false;if(navigator.vibrate)navigator.vibrate([20,30,50]);
  Slash(function(){location.hash='skills';body.classList.add('jdone')})}
 window.__expSet=set;window.__expVal=0;
+/* the walk slows down around each stone tablet (11-experience-ascent.js provides the factor) so the camera has time to settle on it */
+function slow(v){try{return window.__expSlow?window.__expSlow(v):1}catch(e){return 1}}
 if(reduce||!n){body.classList.add('jdone')}else{
  lis.forEach(function(li){li.insertAdjacentHTML('afterbegin',LAN)});say();
  /* story caption: a slim strip that follows the lantern you are at (full text), instead of a big card over the scene; 'Full details' opens the card on demand */
@@ -32,9 +34,9 @@ if(reduce||!n){body.classList.add('jdone')}else{
  gate.addEventListener('pointermove',function(e){if(drag)set(base+(e.clientX-sx)/RANGE)});
  ['pointerup','pointercancel'].forEach(function(ev){gate.addEventListener(ev,function(){drag=false})});
  /* scroll is the only control now (the drag knob is hidden): keyboard keys walk too */
- document.addEventListener('keydown',function(e){if(done||!body.classList.contains('jv')||document.getElementById('xmini')&&document.getElementById('xmini').classList.contains('on'))return;var k=e.key;if(k==='ArrowDown'||k==='PageDown'||k==='ArrowRight'){e.preventDefault();set(val+.07)}else if(k==='ArrowUp'||k==='PageUp'||k==='ArrowLeft'){e.preventDefault();set(val-.07)}});
+ document.addEventListener('keydown',function(e){if(done||!body.classList.contains('jv')||document.getElementById('xmini')&&document.getElementById('xmini').classList.contains('on'))return;var k=e.key;if(k==='ArrowDown'||k==='PageDown'||k==='ArrowRight'){e.preventDefault();set(val+.03*slow(val))}else if(k==='ArrowUp'||k==='PageUp'||k==='ArrowLeft'){e.preventDefault();set(val-.03*slow(val))}});
  knob.addEventListener('keydown',function(e){if(done)return;if(e.key==='ArrowRight'||e.key===' '||e.key==='Enter'){e.preventDefault();set(val+.2)}else if(e.key==='ArrowLeft'){e.preventDefault();set(val-.2)}});
- document.getElementById('experience').addEventListener('wheel',function(e){if(done||!body.classList.contains('jv'))return;set(val+e.deltaY/900)},{passive:true});
+ document.getElementById('experience').addEventListener('wheel',function(e){if(done||!body.classList.contains('jv'))return;set(val+Math.max(-160,Math.min(160,e.deltaY))/3400*slow(val))},{passive:true});
 }
 function restart(){/* the walk finished before (the end cut to Contact): rewind so the 3D ascent runs again every time the chapter is opened */
  done=false;drag=false;lit=0;val=0;window.__expVal=0;gate.style.setProperty('--p',0);

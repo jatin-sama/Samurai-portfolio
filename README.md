@@ -150,3 +150,9 @@ The big models (`castle`, `exp-pillar-a/b/c`, `exp-bridge`, `exp-castle`, about 
 - The preloader's background downloads pass through it, so they are cached as they arrive.
 - To force every visitor to refetch everything, bump `STATIC` in `sw.js`.
 - Decoding ahead: each downloaded model is decoded while idle (all of them on desktop and phones with 4 GB+, the first three on smaller phones), JPEG textures are decoded off the main thread (`img.decode()` in `04d`), and on capable devices `window.__expWarm()` (in `11-experience-ascent.js`) builds the Experience scene early and uploads shaders/textures one at a time, so the walk starts with everything already on the GPU.
+
+## Changes in this round
+- Custom cursor removed (`js/23-polish.js`; the `#kc` element is deleted at load). The normal system cursor is used everywhere.
+- Experience scroll: one mouse-wheel notch used to move 11% of the whole walk; now ~3% (`js/10-gate-lanterns.js`, wheel / keys / touch), and the walk slows to ~40% speed near each stone tablet (`S.slow` in `js/11-experience-ascent.js`, tablet window +-0.085 of the walk) so the camera settles on it. To change the feel, edit the `3400` (wheel), `2300` (touch) and `.03` (keys) divisors, or the `.62` slow-down.
+- Early Experience scene warm-up (`__expWarm`) and forced texture decode were removed (extra WebGL context and memory on PC). Downloading and idle decoding of models in the background remain.
+- Voice: the first clip (`ronin-first.mp3`) reads "Traveler... you have walked a long road. The night is old, and the bridge remembers every step. Listen... and I will show you what waits beyond the gate."; the bubble text now matches it word for word. The question "Want to see more cool UI projects and templates?" follows as typed text, and is spoken too if `public/voice/ronin-offer.mp3` exists (optional).
